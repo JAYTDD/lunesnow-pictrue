@@ -1,0 +1,58 @@
+/* ==================== 分析图表公共样式 ==================== */
+
+.analyze-chart-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.analyze-chart-card .ant-card {
+  background: var(--bezel-outer-bg) !important;
+  border: 1px solid var(--bezel-outer-border) !important;
+  border-radius: var(--bezel-outer-radius) !important;
+  box-shadow: var(--shadow-sm) !important;
+  padding: var(--bezel-outer-padding) !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.analyze-chart-card .ant-card-head {
+  padding: var(--bento-card-padding) var(--bento-card-padding) 12px !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  min-height: auto !important;
+  margin-bottom: 0 !important;
+  background: var(--bezel-inner-bg) !important;
+  border-radius: var(--bezel-inner-radius) var(--bezel-inner-radius) 0 0 !important;
+  box-shadow: var(--bezel-inner-shadow) !important;
+  color: var(--color-text-primary) !important;
+  flex-shrink: 0;
+}
+
+.analyze-chart-card .ant-card-body {
+  padding: var(--bento-card-padding) !important;
+  background: var(--bezel-inner-bg) !important;
+  border-radius: 0 0 var(--bezel-inner-radius) var(--bezel-inner-radius) !important;
+  box-shadow: var(--bezel-inner-shadow) !important;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.analyze-chart-card .ant-card-body > .ant-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.analyze-chart-card .ant-card-body > div:not(.ant-empty):not(.user-analyze-toolbar) {
+  flex: 1;
+  min-height: 0;
+}
+
+.analyze-chart-card .ant-card-extra {
+  padding: 0 !important;
+}

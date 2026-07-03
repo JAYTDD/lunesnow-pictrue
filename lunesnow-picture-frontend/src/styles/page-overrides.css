@@ -1,0 +1,100 @@
+/* ========================================
+   Page-Level Global Overrides — Bento Layout
+   Apple Control Center + High Contrast Monochrome
+   ======================================== */
+
+/* ── Home Page ── */
+#homePage {
+  font-family: var(--font-sans);
+  max-width: var(--bento-max-width);
+  margin: 0 auto;
+  padding: 0 var(--bento-gap);
+  padding-bottom: var(--spacing-3xl);
+}
+
+#homePage .search-bar {
+  max-width: 680px;
+  margin: 0 auto var(--spacing-2xl);
+}
+
+#homePage .search-bar .ant-input-search .ant-input-affix-wrapper {
+  border-radius: var(--radius-pill) !important;
+  height: 52px !important;
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+#homePage .search-bar .ant-input-search .ant-input-search-button {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0 !important;
+  height: 52px !important;
+  padding: 0 28px !important;
+}
+
+#homePage .tag-bar {
+  margin-bottom: var(--spacing-2xl);
+  font-family: var(--font-sans);
+  padding: 0;
+}
+
+/* ── Form Pages ── */
+#addPicturePage,
+#addPictureBatchPage,
+#addSpacePage,
+#vipExchangePage {
+  font-family: var(--font-sans);
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: var(--spacing-2xl);
+}
+
+/* ── Detail Pages ── */
+#pictureDetailPage,
+#spaceDetailPage,
+#searchPicturePage,
+#spaceAnalyzePage {
+  font-family: var(--font-sans);
+  max-width: var(--bento-max-width);
+  margin: 0 auto;
+  padding: 0 var(--bento-gap);
+  padding-bottom: var(--spacing-2xl);
+}
+
+/* ── Picture Upload ── */
+.picture-upload .ant-upload {
+  border-radius: var(--bento-card-radius) !important;
+}
+
+.url-picture-upload {
+  margin-bottom: var(--spacing-md);
+}
+
+/* ── Image Cropper ── */
+.image-cropper {
+  text-align: center;
+}
+
+.image-cropper .vue-cropper {
+  height: 400px !important;
+}
+
+/* ── Image OutPainting ── */
+.image-out-painting {
+  text-align: center;
+}
+
+/* ── Picture Search Form ── */
+.picture-search-form {
+  background: var(--bezel-inner-bg) !important;
+  border: 1px solid var(--bezel-outer-border) !important;
+  border-radius: var(--bezel-inner-radius) !important;
+  padding: var(--bento-card-padding) !important;
+  margin-bottom: var(--spacing-lg);
+  box-shadow: var(--bezel-inner-shadow) !important;
+}
+
+.picture-search-form .ant-form-item {
+  margin-bottom: var(--spacing-md);
+}
+
+

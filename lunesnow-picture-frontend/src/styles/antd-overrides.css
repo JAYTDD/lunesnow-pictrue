@@ -1,0 +1,696 @@
+/* ========================================
+   Ant Design Vue — Bento Redesign
+   Apple Control Center + High Contrast Monochrome
+   ======================================== */
+
+/* ── Global Reset ── */
+*, *::before, *::after {
+  font-family: var(--font-sans);
+}
+
+/* ── Noise Texture Overlay ── */
+#app::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ── Eyebrow Tag ── */
+.eyebrow {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--spacing-sm);
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border-subtle);
+}
+
+/* ── Global h2 — Bento Typography ── */
+h2 {
+  font-size: clamp(24px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  color: var(--color-text-primary);
+}
+
+/* ── Focus Ring ── */
+*:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.15);
+  border-color: var(--color-accent);
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* ========================================
+   Component Overrides
+   ======================================== */
+
+/* ── Button ── */
+.ant-btn {
+  border-radius: var(--radius-pill) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  height: 40px !important;
+  padding: 0 20px !important;
+  transition: all var(--transition-slow) !important;
+  border: 1px solid transparent !important;
+  cursor: pointer !important;
+}
+
+.ant-btn-primary {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.15) !important;
+}
+.ant-btn-primary:hover {
+  background: var(--color-accent-hover) !important;
+  border-color: var(--color-accent-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(24, 24, 27, 0.2) !important;
+}
+.ant-btn-primary:active {
+  transform: scale(0.97) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.1) !important;
+}
+
+.ant-btn-default {
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+  background: var(--color-bg-surface) !important;
+  box-shadow: none !important;
+}
+.ant-btn-default:hover {
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent) !important;
+  box-shadow: none !important;
+}
+
+.ant-btn-ghost {
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+  background: transparent !important;
+}
+.ant-btn-ghost:hover {
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent) !important;
+  background: var(--color-accent-bg) !important;
+}
+
+.ant-btn-link {
+  color: var(--color-accent) !important;
+  box-shadow: none !important;
+}
+.ant-btn-link:hover {
+  color: var(--color-accent-hover) !important;
+}
+
+.ant-btn-text {
+  box-shadow: none !important;
+}
+.ant-btn-text:hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+.ant-btn-danger {
+  background: var(--color-error-bg) !important;
+  border-color: rgba(220, 38, 38, 0.2) !important;
+  color: var(--color-error) !important;
+}
+.ant-btn-danger:hover {
+  background: var(--color-error) !important;
+  border-color: var(--color-error) !important;
+  color: #FFFFFF !important;
+}
+
+.ant-btn-sm {
+  height: 32px !important;
+  padding: 0 14px !important;
+  font-size: var(--text-sm) !important;
+}
+
+.ant-btn-lg {
+  height: 48px !important;
+  padding: 0 28px !important;
+  font-size: var(--text-lg) !important;
+}
+
+/* ── Input / Select / AutoComplete ── */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-auto-complete .ant-select-selector {
+  border-radius: var(--radius-pill) !important;
+  border-color: var(--color-border) !important;
+  font-family: var(--font-sans) !important;
+  transition: all var(--transition-normal) !important;
+  box-shadow: none !important;
+  height: 40px !important;
+  background: var(--color-bg-surface) !important;
+}
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-select-selector:hover {
+  border-color: rgba(0, 0, 0, 0.15) !important;
+}
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-affix-wrapper-focused,
+.ant-select-focused .ant-select-selector {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1) !important;
+}
+
+.ant-input-affix-wrapper {
+  padding: 4px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.ant-input-affix-wrapper .ant-input {
+  height: auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.ant-input-search .ant-input-search-button {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0 !important;
+  height: 40px !important;
+}
+
+.ant-input-password .ant-input-suffix {
+  margin-right: 4px;
+}
+
+/* ── Table ── */
+.ant-table-wrapper {
+  border-radius: var(--magazine-card-radius) !important;
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  overflow: hidden !important;
+}
+
+.ant-table {
+  font-family: var(--font-sans) !important;
+  background: transparent !important;
+  font-size: 14px !important;
+}
+
+.ant-table-thead > tr > th {
+  background: var(--color-bg-canvas) !important;
+  color: var(--color-text-tertiary) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: 14px 16px !important;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: 14px 16px !important;
+  color: var(--color-text-primary) !important;
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: var(--color-bg-elevated) !important;
+}
+
+.ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--color-accent-light) !important;
+}
+
+.ant-table-placeholder {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* ── Card — Double-Bezel Architecture ── */
+.ant-card {
+  background: var(--bezel-outer-bg) !important;
+  border: 1px solid var(--bezel-outer-border) !important;
+  border-radius: var(--bezel-outer-radius) !important;
+  box-shadow: var(--shadow-sm) !important;
+  padding: var(--bezel-outer-padding) !important;
+  transition: transform var(--transition-slow), box-shadow var(--transition-slow) !important;
+}
+
+.ant-card-hoverable:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
+.ant-card-hoverable:active {
+  transform: translateY(-1px) scale(0.98) !important;
+}
+
+.ant-card-head {
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: var(--bento-card-padding) var(--bento-card-padding) 12px !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: var(--text-base) !important;
+  min-height: auto !important;
+  margin-bottom: 0 !important;
+  background: var(--bezel-inner-bg) !important;
+  border-radius: var(--bezel-inner-radius) var(--bezel-inner-radius) 0 0 !important;
+  box-shadow: var(--bezel-inner-shadow) !important;
+}
+
+.ant-card-body {
+  padding: var(--bento-card-padding) !important;
+  background: var(--bezel-inner-bg) !important;
+  border-radius: 0 0 var(--bezel-inner-radius) var(--bezel-inner-radius) !important;
+  box-shadow: var(--bezel-inner-shadow) !important;
+}
+
+.ant-card:not(.ant-card-has-head) .ant-card-body {
+  border-radius: var(--bezel-inner-radius) !important;
+}
+
+.ant-card-cover {
+  border-radius: var(--bezel-inner-radius) var(--bezel-inner-radius) 0 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+}
+
+.ant-card-cover img {
+  border-radius: 0 !important;
+  transition: transform var(--transition-float) !important;
+}
+
+.ant-card:hover .ant-card-cover img {
+  transform: scale(1.05);
+}
+
+.ant-card-meta-title {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: var(--text-base) !important;
+  color: var(--color-text-primary) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ant-card-meta-description {
+  font-size: var(--text-sm) !important;
+  color: var(--color-text-tertiary) !important;
+}
+
+.ant-card-actions {
+  border-top: 1px solid var(--color-border) !important;
+  background: transparent !important;
+}
+
+.ant-card-actions > li {
+  margin: 6px 0 !important;
+}
+
+/* ── Modal ── */
+.ant-modal-content {
+  border-radius: var(--bezel-outer-radius) !important;
+  box-shadow: var(--shadow-float) !important;
+  padding: var(--bezel-outer-padding) !important;
+  border: 1px solid var(--bezel-outer-border) !important;
+  background: var(--bezel-outer-bg) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+}
+
+.ant-modal-header {
+  border-radius: var(--bezel-inner-radius) var(--bezel-inner-radius) 0 0 !important;
+  padding: var(--spacing-lg) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  background: var(--bezel-inner-bg) !important;
+  box-shadow: var(--bezel-inner-shadow) !important;
+}
+
+.ant-modal-title {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: var(--text-xl) !important;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary) !important;
+}
+
+.ant-modal-body {
+  padding: var(--spacing-lg) !important;
+  background: var(--bezel-inner-bg) !important;
+  box-shadow: var(--bezel-inner-shadow) !important;
+}
+
+.ant-modal-footer {
+  padding: var(--spacing-md) var(--spacing-lg) !important;
+  border-top: 1px solid var(--color-border) !important;
+  background: var(--bezel-inner-bg) !important;
+  border-radius: 0 0 var(--bezel-inner-radius) var(--bezel-inner-radius) !important;
+  box-shadow: var(--bezel-inner-shadow) !important;
+}
+
+/* ── Menu ── */
+.ant-menu {
+  font-family: var(--font-sans) !important;
+  background: transparent !important;
+}
+
+.ant-menu-item {
+  border-radius: var(--radius-md) !important;
+  transition: all var(--transition-normal) !important;
+  margin: 2px 8px !important;
+}
+
+.ant-menu-item-selected {
+  background: var(--color-accent-bg) !important;
+  color: var(--color-accent) !important;
+  font-weight: 600 !important;
+}
+
+.ant-menu-item:hover {
+  color: var(--color-accent) !important;
+}
+
+.ant-menu-submenu-title {
+  border-radius: var(--radius-md) !important;
+}
+
+/* ── Tag ── */
+.ant-tag {
+  border-radius: var(--radius-pill) !important;
+  font-family: var(--font-sans) !important;
+  border: none !important;
+  padding: 2px 10px !important;
+  font-size: var(--text-sm) !important;
+  line-height: 22px !important;
+  transition: all var(--transition-fast) !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+.ant-tag:hover {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* ── Form ── */
+.ant-form-item {
+  margin-bottom: var(--spacing-lg) !important;
+}
+
+.ant-form-item-label {
+  padding-bottom: 6px !important;
+}
+
+.ant-form-item-label > label {
+  font-weight: 500 !important;
+  color: var(--color-text-primary) !important;
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-base) !important;
+  height: auto !important;
+}
+
+.ant-form-item-explain-error {
+  font-size: var(--text-sm) !important;
+  margin-top: 4px !important;
+}
+
+/* ── Pagination ── */
+.ant-pagination {
+  font-family: var(--font-sans) !important;
+}
+
+.ant-pagination-item {
+  border-radius: var(--radius-pill) !important;
+  border: 1px solid var(--color-border) !important;
+  transition: all var(--transition-normal) !important;
+  background: var(--color-bg-surface) !important;
+}
+
+.ant-pagination-item:hover {
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent) !important;
+}
+
+.ant-pagination-item-active {
+  border-color: var(--color-accent) !important;
+  background: var(--color-accent) !important;
+}
+
+.ant-pagination-item-active a {
+  color: #FFFFFF !important;
+}
+
+/* ── Tabs ── */
+.ant-tabs {
+  font-family: var(--font-sans) !important;
+}
+
+.ant-tabs-tab {
+  font-weight: 500 !important;
+  transition: color var(--transition-normal) !important;
+  padding: 8px 0 !important;
+  font-size: var(--text-lg) !important;
+}
+
+.ant-tabs-tab-btn {
+  color: var(--color-text-tertiary) !important;
+}
+
+.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--color-accent) !important;
+}
+
+.ant-tabs-ink-bar {
+  background: var(--color-accent) !important;
+  height: 2px !important;
+  border-radius: var(--radius-pill) !important;
+}
+
+.ant-tabs-nav {
+  margin-bottom: 0 !important;
+}
+
+/* ── Dropdown ── */
+.ant-dropdown-menu {
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  padding: 4px !important;
+  background: var(--color-bg-elevated) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+}
+
+.ant-dropdown-menu-item {
+  border-radius: var(--radius-sm) !important;
+  transition: background var(--transition-fast) !important;
+  padding: 8px 12px !important;
+}
+
+.ant-dropdown-menu-item:hover {
+  background: rgba(24, 24, 27, 0.06) !important;
+}
+
+/* ── Avatar ── */
+.ant-avatar {
+  border: 2px solid var(--color-bg-surface) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* ── Layout ── */
+.ant-layout {
+  background: var(--color-bg-canvas) !important;
+}
+
+.ant-layout-header {
+  background: transparent !important;
+  border-bottom: none !important;
+  height: var(--nav-height) !important;
+  line-height: var(--nav-height) !important;
+  padding: 0 !important;
+}
+
+.ant-layout-footer {
+  background: transparent !important;
+}
+
+/* ── Descriptions ── */
+.ant-descriptions-item-label {
+  color: var(--color-text-tertiary) !important;
+  font-weight: 500 !important;
+  font-size: var(--text-sm) !important;
+}
+
+.ant-descriptions-item-content {
+  color: var(--color-text-primary) !important;
+}
+
+/* ── Progress ── */
+.ant-progress-bg {
+  background: var(--color-accent) !important;
+}
+
+.ant-progress-text {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-sm) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Upload ── */
+.ant-upload {
+  border-radius: var(--radius-md) !important;
+  border-color: var(--color-border) !important;
+  transition: all var(--transition-normal) !important;
+}
+
+.ant-upload:hover,
+.ant-upload-drag {
+  border-color: var(--color-accent) !important;
+}
+
+.ant-upload-drag {
+  border-radius: var(--radius-md) !important;
+}
+
+/* ── Image ── */
+.ant-image-img {
+  border-radius: var(--radius-md) !important;
+}
+
+.ant-image-mask {
+  border-radius: var(--radius-md) !important;
+}
+
+/* ── QR Code ── */
+.ant-qrcode {
+  border-radius: var(--radius-md) !important;
+  border-color: var(--color-border-subtle) !important;
+}
+
+/* ── Segmented ── */
+.ant-segmented {
+  border-radius: var(--radius-pill) !important;
+  font-family: var(--font-sans) !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+  padding: 2px !important;
+}
+
+.ant-segmented-item-selected {
+  background: var(--color-accent) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--radius-pill) !important;
+}
+
+.ant-segmented-item:hover {
+  color: var(--color-accent) !important;
+}
+
+/* ── Checkable Tag ── */
+.ant-tag-checkable {
+  cursor: pointer !important;
+  transition: all var(--transition-normal) !important;
+  border: 1px solid var(--color-border) !important;
+  background: var(--color-bg-surface) !important;
+  border-radius: var(--radius-pill) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+.ant-tag-checkable-checked {
+  background: var(--color-accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--color-accent) !important;
+}
+
+.ant-tag-checkable:not(.ant-tag-checkable-checked):hover {
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+}
+
+/* ── Tooltip ── */
+.ant-tooltip-inner {
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-sm) !important;
+  background: var(--color-text-primary) !important;
+  color: var(--color-bg-surface) !important;
+}
+
+/* ── List ── */
+.ant-list {
+  font-family: var(--font-sans) !important;
+}
+
+.ant-list-item {
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: var(--spacing-md) 0 !important;
+  transition: background var(--transition-fast) !important;
+}
+
+.ant-list-item:hover {
+  background: rgba(24, 24, 27, 0.04) !important;
+}
+
+/* ── Notification / Message ── */
+.ant-message-notice-content {
+  border-radius: var(--radius-md) !important;
+  font-family: var(--font-sans) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid var(--color-border-subtle) !important;
+  background: var(--color-bg-elevated) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+}
+
+/* ── Skeleton Shimmer ── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.ant-skeleton-element {
+  border-radius: var(--radius-sm) !important;
+  background: linear-gradient(90deg,
+    rgba(0, 0, 0, 0.02) 25%,
+    rgba(0, 0, 0, 0.04) 50%,
+    rgba(0, 0, 0, 0.02) 75%) !important;
+  background-size: 200% 100% !important;
+  animation: shimmer 1.5s infinite !important;
+}
+
+.ant-skeleton-element .ant-skeleton-button {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* ── Typography Refinements ── */
+.ant-progress-text,
+.ant-statistic-content {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
