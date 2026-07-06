@@ -1,5 +1,7 @@
 <template>
   <div class="picture-list">
+    <!-- 加载中显示骨架屏 -->
+    <!-- 暂无图片时显示空状态 -->
     <template v-if="loading && dataList.length === 0">
       <div class="picture-list-grid picture-list-grid--skeleton">
         <div class="picture-card skeleton" v-for="i in 20" :key="'sk-' + i">
@@ -13,70 +15,77 @@
       </div>
     </template>
     <a-empty v-else-if="!loading && dataList.length === 0" description="暂无图片" />
+    <!-- 图片列表：按行虚拟化，仅渲染可视区 -->
     <div
       v-else
       ref="virtualListRef"
       class="picture-list-virtual"
       data-testid="picture-list-virtual"
-      :style="{ height: `${totalHeight}px` }"
+      :style="{ height: `${virtualizer.getTotalSize()}px` }"
     >
-      <div
-        ref="virtualWindowRef"
-        class="picture-list-grid picture-list-grid--virtual"
-        data-testid="picture-list-window"
-        :style="virtualWindowStyle"
-      >
+      <div class="picture-list-window" :style="windowStyle">
         <div
-          v-for="picture in visiblePictures"
-          :key="picture.id"
-          class="picture-card"
-          :data-picture-id="picture.id"
-          @click="doClickPicture(picture)"
+          v-for="virtualRow in virtualizer.getVirtualItems()"
+          :key="virtualRow.key"
+          class="picture-list-row"
+          :style="{ transform: `translateY(${virtualRow.start}px)` }"
         >
-          <div class="picture-card-cover">
-            <img
-              v-if="picture.thumbnailUrl || picture.url"
-              decoding="async"
-              :alt="picture.name"
-              :src="picture.thumbnailUrl ?? picture.url"
-              :width="picture.picWidth || 400"
-              :height="picture.picHeight || 300"
-              :class="{ 'img-loaded': picture.id && loadedImages.has(picture.id) }"
-              @error="picture.id && handleImgError(picture.id)"
-              @load="picture.id && handleImgLoad(picture.id)"
-            />
-            <div
-              v-if="
-                (picture.id && imgErrors.has(picture.id)) || (!picture.thumbnailUrl && !picture.url)
-              "
-              class="picture-card-cover-fallback"
-            >
-              <FileImageOutlined style="font-size: 32px; color: #ccc" />
+          <div
+            v-for="picture in pictureRows[virtualRow.index]"
+            :key="picture.id"
+            class="picture-card"
+            :data-picture-id="picture.id"
+            @click="doClickPicture(picture)"
+          >
+            <div class="picture-card-cover">
+              <img
+                v-if="picture.thumbnailUrl || picture.url"
+                decoding="async"
+                :alt="picture.name"
+                :src="picture.thumbnailUrl ?? picture.url"
+                :width="picture.picWidth || 400"
+                :height="picture.picHeight || 300"
+                :class="{ 'img-loaded': picture.id && loadedImages.has(picture.id) }"
+                @error="picture.id && handleImgError(picture.id)"
+                @load="picture.id && handleImgLoad(picture.id)"
+              />
+              <div
+                v-if="
+                  (picture.id && imgErrors.has(picture.id)) ||
+                  (!picture.thumbnailUrl && !picture.url)
+                "
+                class="picture-card-cover-fallback"
+              >
+                <FileImageOutlined style="font-size: 32px; color: #ccc" />
+              </div>
             </div>
-          </div>
-          <div class="picture-card-body">
-            <div class="picture-card-name">{{ picture.name }}</div>
-            <div class="picture-card-tags">
-              <a-tag color="green" size="small">{{ picture.category ?? '默认' }}</a-tag>
-              <a-tag v-for="tag in picture.tags ?? []" :key="tag" size="small">{{ tag }}</a-tag>
+            <div class="picture-card-body">
+              <div class="picture-card-name">{{ picture.name }}</div>
+              <div class="picture-card-tags">
+                <a-tag color="green" size="small">{{ picture.category ?? '默认' }}</a-tag>
+                <a-tag v-for="tag in picture.tags ?? []" :key="tag" size="small">{{ tag }}</a-tag>
+              </div>
             </div>
-          </div>
-          <div v-if="showOp" class="picture-card-actions" @click.stop>
-            <a-tooltip title="分享"
-              ><ShareAltOutlined class="action-icon" @click="(e) => doShare(picture, e)"
-            /></a-tooltip>
-            <a-tooltip title="搜索"
-              ><SearchOutlined class="action-icon" @click="(e) => doSearch(picture, e)"
-            /></a-tooltip>
-            <a-tooltip title="编辑"
-              ><EditOutlined v-if="canEdit" class="action-icon" @click="(e) => doEdit(picture, e)"
-            /></a-tooltip>
-            <a-tooltip title="删除"
-              ><DeleteOutlined
-                v-if="canDelete"
-                class="action-icon action-icon--danger"
-                @click="(e) => doDelete(picture, e)"
-            /></a-tooltip>
+            <div v-if="showOp" class="picture-card-actions" @click.stop>
+              <a-tooltip title="分享"
+                ><ShareAltOutlined class="action-icon" @click="(e) => doShare(picture, e)"
+              /></a-tooltip>
+              <a-tooltip title="搜索"
+                ><SearchOutlined class="action-icon" @click="(e) => doSearch(picture, e)"
+              /></a-tooltip>
+              <a-tooltip title="编辑"
+                ><EditOutlined
+                  v-if="canEdit"
+                  class="action-icon"
+                  @click="(e) => doEdit(picture, e)"
+              /></a-tooltip>
+              <a-tooltip title="删除"
+                ><DeleteOutlined
+                  v-if="canDelete"
+                  class="action-icon action-icon--danger"
+                  @click="(e) => doDelete(picture, e)"
+              /></a-tooltip>
+            </div>
           </div>
         </div>
       </div>
@@ -98,10 +107,10 @@ import { deletePictureUsingPost } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import ShareModal from '@/components/ShareModal.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, triggerRef, watch } from 'vue'
+import { useWindowVirtualizer } from '@tanstack/vue-virtual'
 import {
-  MAX_RENDERED_ITEMS,
-  computePictureListStartRow,
-  estimatePictureCardHeight,
+  estimatePictureRowHeight,
+  groupPicturesByRow,
   resolvePictureListColumnCount,
   resolvePictureListGap,
 } from '@/components/picture/pictureListVirtual'
@@ -115,7 +124,6 @@ interface Props {
   onReload?: () => void
 }
 
-const DEFAULT_VIEWPORT_HEIGHT = 900
 const DEFAULT_CONTAINER_WIDTH = 1280
 
 const props = withDefaults(defineProps<Props>(), {
@@ -128,33 +136,23 @@ const props = withDefaults(defineProps<Props>(), {
 
 const router = useRouter()
 
+// 图片加载状态缓存
 const imgErrors = ref(new Set<number>())
 const loadedImages = ref(new Set<number>())
 const virtualListRef = ref<HTMLElement>()
-const virtualWindowRef = ref<HTMLElement>()
 const containerWidth = ref(DEFAULT_CONTAINER_WIDTH)
-const viewportHeight = ref(DEFAULT_VIEWPORT_HEIGHT)
-const measuredCardHeight = ref(0)
-const startRow = ref(0)
 let resizeObserver: ResizeObserver | null = null
-let animationFrameId: number | null = null
 
-const pictureIdsSignature = computed(() =>
-  props.dataList
-    .map((picture) => picture.id)
-    .filter((id): id is number => typeof id === 'number')
-    .join(','),
-)
-
+// 根据容器宽度计算响应式列数与间距
 const columnCount = computed(() => resolvePictureListColumnCount(containerWidth.value))
 const gridGap = computed(() => resolvePictureListGap(containerWidth.value))
-const totalRows = computed(() => Math.ceil(props.dataList.length / columnCount.value))
-const maxWindowRows = computed(() =>
-  Math.max(1, Math.floor(MAX_RENDERED_ITEMS / columnCount.value)),
-)
 
-const estimatedCardHeight = computed(() =>
-  estimatePictureCardHeight({
+// 按当前列数把图片分组成行，每行作为虚拟化单元
+const pictureRows = computed(() => groupPicturesByRow(props.dataList, columnCount.value))
+
+// 估算单行高度，作为虚拟器测量依据
+const estimateRowHeight = computed(() =>
+  estimatePictureRowHeight({
     containerWidth: containerWidth.value,
     columnCount: columnCount.value,
     gridGap: gridGap.value,
@@ -162,28 +160,26 @@ const estimatedCardHeight = computed(() =>
   }),
 )
 
-const rowHeight = computed(() => measuredCardHeight.value || estimatedCardHeight.value)
-const rowStride = computed(() => rowHeight.value + gridGap.value)
-
-const maxStartRow = computed(() => Math.max(0, totalRows.value - maxWindowRows.value))
-const startIndex = computed(() => startRow.value * columnCount.value)
-const endIndex = computed(() =>
-  Math.min(props.dataList.length, (startRow.value + maxWindowRows.value) * columnCount.value),
-)
-const visiblePictures = computed(() => props.dataList.slice(startIndex.value, endIndex.value))
-
-const totalHeight = computed(() => {
-  if (totalRows.value === 0) return 0
-  return totalRows.value * rowHeight.value + Math.max(0, totalRows.value - 1) * gridGap.value
+// 使用窗口级虚拟滚动，仅渲染可视区内的行
+const virtualizer = useWindowVirtualizer({
+  count: computed(() => pictureRows.value.length),
+  estimateSize: () => estimateRowHeight.value,
+  overscan: 2,
 })
 
-const virtualWindowOffset = computed(() => startRow.value * rowStride.value)
-
-const virtualWindowStyle = computed(() => ({
+// 通过 CSS 变量把列数、间距注入到每行
+const windowStyle = computed(() => ({
   '--picture-columns': `${columnCount.value}`,
   '--picture-gap': `${gridGap.value}px`,
-  transform: `translateY(${virtualWindowOffset.value}px)`,
 }))
+
+// 数据变化后清理已失效的图片状态
+const pictureIdsSignature = computed(() =>
+  props.dataList
+    .map((picture) => picture.id)
+    .filter((id): id is number => typeof id === 'number')
+    .join(','),
+)
 
 const pruneImageState = () => {
   const validIds = new Set(
@@ -211,65 +207,6 @@ const pruneImageState = () => {
   if (loadedImageChanged) triggerRef(loadedImages)
 }
 
-const measureCardHeight = () => {
-  const firstCard = virtualWindowRef.value?.querySelector<HTMLElement>('.picture-card')
-  if (!firstCard) return
-  const nextHeight = firstCard.offsetHeight
-  if (nextHeight > 0 && nextHeight !== measuredCardHeight.value) {
-    measuredCardHeight.value = nextHeight
-  }
-}
-
-const syncVirtualWindow = () => {
-  const t0 = performance.now()
-
-  if (!props.dataList.length) {
-    startRow.value = 0
-    return
-  }
-
-  const prevStartRow = startRow.value
-
-  viewportHeight.value = window.innerHeight || DEFAULT_VIEWPORT_HEIGHT
-  if (virtualListRef.value) {
-    containerWidth.value = virtualListRef.value.clientWidth || DEFAULT_CONTAINER_WIDTH
-    const rect = virtualListRef.value.getBoundingClientRect()
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0
-    const listTop = rect.top + scrollTop
-    startRow.value = computePictureListStartRow({
-      scrollTop,
-      viewportHeight: viewportHeight.value,
-      listTop,
-      rowStride: rowStride.value,
-      totalRows: totalRows.value,
-      maxWindowRows: maxWindowRows.value,
-    })
-  }
-
-  const changed = startRow.value !== prevStartRow
-  const t1 = performance.now()
-
-  nextTick(() => {
-    measureCardHeight()
-
-    if (!changed) return  // 没变化不打印
-
-    const t2 = performance.now()
-    const rendered = virtualWindowRef.value?.querySelectorAll('.picture-card:not(.skeleton)').length ?? 0
-    console.log(
-      `🎯 数据 ${props.dataList.length} 张 | 渲染 ${rendered} 张 | 计算 ${(t1 - t0).toFixed(1)}ms | DOM更新 ${(t2 - t1).toFixed(1)}ms | 总计 ${(t2 - t0).toFixed(1)}ms`,
-    )
-  })
-}
-
-const scheduleVirtualWindowSync = () => {
-  if (animationFrameId !== null) return
-  animationFrameId = window.requestAnimationFrame(() => {
-    animationFrameId = null
-    syncVirtualWindow()
-  })
-}
-
 const handleImgError = (id: number) => {
   if (!id) return
   imgErrors.value.add(id)
@@ -280,7 +217,8 @@ const handleImgLoad = (id: number) => {
   if (!id) return
   loadedImages.value.add(id)
   triggerRef(loadedImages)
-  scheduleVirtualWindowSync()
+  // 图片实际加载后行高可能偏离估算值，重新测量修正
+  nextTick(() => virtualizer.value.measure())
 }
 
 const doClickPicture = (picture: API.PictureVO) => {
@@ -331,48 +269,33 @@ const doShare = (picture: API.PictureVO, e: MouseEvent) => {
   }
 }
 
+// 数据源或操作栏变化时清理状态并重测布局
 watch(
   [pictureIdsSignature, () => props.showOp],
   () => {
     pruneImageState()
-    measuredCardHeight.value = 0
     nextTick(() => {
-      scheduleVirtualWindowSync()
+      virtualizer.value.measure()
     })
   },
   { flush: 'post' },
 )
 
-watch([rowHeight, columnCount], () => {
-  nextTick(() => {
-    scheduleVirtualWindowSync()
-  })
-})
-
+// 监听容器宽度变化，动态调整列数并重算虚拟滚动
 onMounted(() => {
-  scheduleVirtualWindowSync()
-  window.addEventListener('scroll', scheduleVirtualWindowSync, { passive: true })
-  window.addEventListener('resize', scheduleVirtualWindowSync, { passive: true })
-
   if (typeof ResizeObserver !== 'undefined' && virtualListRef.value) {
     resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0]
       if (!entry) return
       containerWidth.value = entry.contentRect.width || DEFAULT_CONTAINER_WIDTH
-      measuredCardHeight.value = 0
-      scheduleVirtualWindowSync()
+      nextTick(() => virtualizer.value.measure())
     })
     resizeObserver.observe(virtualListRef.value)
   }
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', scheduleVirtualWindowSync)
-  window.removeEventListener('resize', scheduleVirtualWindowSync)
   resizeObserver?.disconnect()
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
 })
 </script>
 
@@ -386,19 +309,27 @@ onUnmounted(() => {
   width: 100%;
 }
 
+.picture-list-window {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+}
+
+.picture-list-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--picture-columns), minmax(0, 1fr));
+  gap: var(--picture-gap);
+  will-change: transform;
+}
+
 .picture-list-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
-}
-
-.picture-list-grid--virtual {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
-  grid-template-columns: repeat(var(--picture-columns), minmax(0, 1fr));
-  gap: var(--picture-gap);
-  will-change: transform;
 }
 
 @media (max-width: 1200px) {
