@@ -26,7 +26,7 @@
       <div class="picture-list-window" :style="windowStyle">
         <div
           v-for="virtualRow in virtualizer.getVirtualItems()"
-          :key="virtualRow.key"
+          :key="String(virtualRow.key)"
           class="picture-list-row"
           :style="{ transform: `translateY(${virtualRow.start}px)` }"
         >
@@ -142,6 +142,17 @@ const loadedImages = ref(new Set<number>())
 const virtualListRef = ref<HTMLElement>()
 const containerWidth = ref(DEFAULT_CONTAINER_WIDTH)
 let resizeObserver: ResizeObserver | null = null
+let pendingMeasure = false
+
+// 聚合多次触发，避免批量图片加载时频繁重测
+const scheduleMeasure = () => {
+  if (pendingMeasure) return
+  pendingMeasure = true
+  nextTick(() => {
+    pendingMeasure = false
+    virtualizer.value.measure()
+  })
+}
 
 // 根据容器宽度计算响应式列数与间距
 const columnCount = computed(() => resolvePictureListColumnCount(containerWidth.value))
@@ -162,9 +173,9 @@ const estimateRowHeight = computed(() =>
 
 // 使用窗口级虚拟滚动，仅渲染可视区内的行
 const virtualizer = useWindowVirtualizer({
-  count: computed(() => pictureRows.value.length),
+  count: () => pictureRows.value.length,
   estimateSize: () => estimateRowHeight.value,
-  overscan: 2,
+  overscan: 5,
 })
 
 // 通过 CSS 变量把列数、间距注入到每行
@@ -218,7 +229,7 @@ const handleImgLoad = (id: number) => {
   loadedImages.value.add(id)
   triggerRef(loadedImages)
   // 图片实际加载后行高可能偏离估算值，重新测量修正
-  nextTick(() => virtualizer.value.measure())
+  scheduleMeasure()
 }
 
 const doClickPicture = (picture: API.PictureVO) => {
@@ -274,9 +285,7 @@ watch(
   [pictureIdsSignature, () => props.showOp],
   () => {
     pruneImageState()
-    nextTick(() => {
-      virtualizer.value.measure()
-    })
+    scheduleMeasure()
   },
   { flush: 'post' },
 )
@@ -288,7 +297,7 @@ onMounted(() => {
       const entry = entries[0]
       if (!entry) return
       containerWidth.value = entry.contentRect.width || DEFAULT_CONTAINER_WIDTH
-      nextTick(() => virtualizer.value.measure())
+      scheduleMeasure()
     })
     resizeObserver.observe(virtualListRef.value)
   }
