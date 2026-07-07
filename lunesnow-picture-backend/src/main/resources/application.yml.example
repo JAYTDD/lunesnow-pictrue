@@ -1,0 +1,80 @@
+server:
+  port: 8087
+  servlet:
+    context-path: /api
+    # cookie 30 天过期
+    session:
+      cookie:
+        max-age: 2592000
+spring:
+  application:
+    name: lunesnow-picture-backend
+  # 数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/lunesnow-picture
+    username: your_db_username
+    password: your_db_password
+  # Session 配置
+  session:
+    store-type: redis
+    # session 30 天后过期
+    timeout: 2592000
+  # 开放更大的文件上传体积
+  servlet:
+    multipart:
+      max-file-size: 10MB
+  data:
+    redis:
+      database: 1
+      host: 127.0.0.1
+      port: 6379
+      timeout: 5000
+mybatis-plus:
+  configuration:
+    # MyBatis 配置
+    map-underscore-to-camel-case: false
+    # 仅在开发环境打印日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    enable-sql-runner: true
+    db-config:
+      logic-delete-field: isDelete # 全局逻辑删除的实体字段名
+      logic-delete-value: 1 # 逻辑已删除值（默认为 1）
+      logic-not-delete-value: 0 # 逻辑未删除值（默认为 0）
+
+# springdoc-openapi项目配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html  # 接口文档路径
+    tags-sorter: alpha  # 按字母排序
+    operations-sorter: alpha  # 按字母排序
+  api-docs:
+    path: /v3/api-docs  # 接口文档路径
+
+# Knife4j 配置（Spring Boot 3.x 需显式启用）
+knife4j:
+  enable: true
+  openapi:
+    title: 接口文档
+    description: Lunesnow Picture 后端接口文档
+    version: 1.0
+    group:
+      default:
+        api-rule: package
+        api-rule-resources:
+          - com.lunesnow.lunesnowbackend.controller
+
+
+# 阿里云 AI 配置
+aliYunAi:
+  apiKey: your_aliyun_ai_api_key
+
+# 对象存储配置
+cos:
+  client:
+    host: your_cos_host_url
+    bucket: your_bucket_name
+    region: your_cos_region
+    secret-id: your_cos_secret_id
+    secret-key: your_cos_secret_key

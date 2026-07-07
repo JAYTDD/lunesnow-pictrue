@@ -1,0 +1,236 @@
+{
+  "id": "2026-07-06-234700",
+  "generated_at": "2026-07-06T15:47:00.260372Z",
+  "language": "zh",
+  "pages": [
+    {
+      "slug": "1-xiang-mu-gai-shu-xue-yu-xie-zuo-yun-tu-ku-shi-shi-yao",
+      "title": "项目概述：雪屿协作云图库是什么",
+      "file": "1-xiang-mu-gai-shu-xue-yu-xie-zuo-yun-tu-ku-shi-shi-yao.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "2-kuai-su-qi-dong-huan-jing-pei-zhi-yu-yun-xing-zhi-nan",
+      "title": "快速启动：环境配置与运行指南",
+      "file": "2-kuai-su-qi-dong-huan-jing-pei-zhi-yu-yun-xing-zhi-nan.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "3-ji-zhu-zhan-quan-jing-vue-3-typescript-vite-ant-design-vue-jia-gou-jie-xi",
+      "title": "技术栈全景：Vue 3 + TypeScript + Vite + Ant Design Vue 架构解析",
+      "file": "3-ji-zhu-zhan-quan-jing-vue-3-typescript-vite-ant-design-vue-jia-gou-jie-xi.md",
+      "section": "Deep Dive",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "4-lu-you-shou-wei-yu-fang-wen-kong-zhi-ji-yu-pinia-de-deng-lu-zhuang-tai-guan-li",
+      "title": "路由守卫与访问控制：基于 Pinia 的登录状态管理",
+      "file": "4-lu-you-shou-wei-yu-fang-wen-kong-zhi-ji-yu-pinia-de-deng-lu-zhuang-tai-guan-li.md",
+      "section": "Deep Dive",
+      "group": "用户认证与权限体系",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "5-jiao-se-quan-xian-mo-xing-guan-li-yuan-yu-pu-tong-yong-hu-de-quan-xian-fen-ceng",
+      "title": "角色权限模型：管理员与普通用户的权限分层",
+      "file": "5-jiao-se-quan-xian-mo-xing-guan-li-yuan-yu-pu-tong-yong-hu-de-quan-xian-fen-ceng.md",
+      "section": "Deep Dive",
+      "group": "用户认证与权限体系",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "6-vip-hui-yuan-dui-huan-gong-neng-shi-xian",
+      "title": "VIP 会员兑换功能实现",
+      "file": "6-vip-hui-yuan-dui-huan-gong-neng-shi-xian.md",
+      "section": "Deep Dive",
+      "group": "用户认证与权限体系",
+      "level": "Beginner"
+    },
+    {
+      "slug": "7-tu-pian-shang-chuan-san-chong-mo-shi-dan-wen-jian-pi-liang-wen-jian-yu-url-shang-chuan",
+      "title": "图片上传三种模式：单文件、批量文件与 URL 上传",
+      "file": "7-tu-pian-shang-chuan-san-chong-mo-shi-dan-wen-jian-pi-liang-wen-jian-yu-url-shang-chuan.md",
+      "section": "Deep Dive",
+      "group": "图片管理核心",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "8-ke-hu-duan-tu-pian-ya-suo-ji-yu-compressorjs-de-zhi-neng-ya-suo-ce-lue",
+      "title": "客户端图片压缩：基于 compressorjs 的智能压缩策略",
+      "file": "8-ke-hu-duan-tu-pian-ya-suo-ji-yu-compressorjs-de-zhi-neng-ya-suo-ce-lue.md",
+      "section": "Deep Dive",
+      "group": "图片管理核心",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "9-bing-fa-shang-chuan-dui-lie-ji-yu-xin-hao-liang-de-xian-liu-kong-zhi-qi-uploadqueue",
+      "title": "并发上传队列：基于信号量的限流控制器（UploadQueue）",
+      "file": "9-bing-fa-shang-chuan-dui-lie-ji-yu-xin-hao-liang-de-xian-liu-kong-zhi-qi-uploadqueue.md",
+      "section": "Deep Dive",
+      "group": "图片管理核心",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "10-tu-pian-xiang-qing-ye-yuan-shu-ju-zhan-shi-yu-xia-zai-fen-xiang",
+      "title": "图片详情页：元数据展示与下载分享",
+      "file": "10-tu-pian-xiang-qing-ye-yuan-shu-ju-zhan-shi-yu-xia-zai-fen-xiang.md",
+      "section": "Deep Dive",
+      "group": "图片管理核心",
+      "level": "Beginner"
+    },
+    {
+      "slug": "11-tu-pian-sou-suo-yu-wu-xian-gun-dong-lie-biao-intersection-observer-shi-zhan",
+      "title": "图片搜索与无限滚动列表：Intersection Observer 实战",
+      "file": "11-tu-pian-sou-suo-yu-wu-xian-gun-dong-lie-biao-intersection-observer-shi-zhan.md",
+      "section": "Deep Dive",
+      "group": "图片管理核心",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "12-pi-liang-bian-ji-tu-pian-fen-lei-biao-qian-yu-ming-ming-gui-ze-tong-xiu-gai",
+      "title": "批量编辑图片：分类、标签与命名规则统一修改",
+      "file": "12-pi-liang-bian-ji-tu-pian-fen-lei-biao-qian-yu-ming-ming-gui-ze-tong-xiu-gai.md",
+      "section": "Deep Dive",
+      "group": "图片管理核心",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "13-ai-tu-pian-zeng-qiang-zhi-neng-cai-jian-vue-cropper-yu-ai-kuo-tu-image-outpainting",
+      "title": "AI 图片增强：智能裁剪（vue-cropper）与 AI 扩图（Image OutPainting）",
+      "file": "13-ai-tu-pian-zeng-qiang-zhi-neng-cai-jian-vue-cropper-yu-ai-kuo-tu-image-outpainting.md",
+      "section": "Deep Dive",
+      "group": "图片管理核心",
+      "level": "Advanced"
+    },
+    {
+      "slug": "14-ge-ren-kong-jian-yu-tuan-dui-kong-jian-kong-jian-lei-xing-yu-ji-bie-ti-xi",
+      "title": "个人空间与团队空间：空间类型与级别体系",
+      "file": "14-ge-ren-kong-jian-yu-tuan-dui-kong-jian-kong-jian-lei-xing-yu-ji-bie-ti-xi.md",
+      "section": "Deep Dive",
+      "group": "空间管理系统",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "15-kong-jian-cheng-yuan-guan-li-liu-lan-zhe-bian-ji-zhe-guan-li-yuan-jiao-se-fen-pei",
+      "title": "空间成员管理：浏览者 / 编辑者 / 管理员角色分配",
+      "file": "15-kong-jian-cheng-yuan-guan-li-liu-lan-zhe-bian-ji-zhe-guan-li-yuan-jiao-se-fen-pei.md",
+      "section": "Deep Dive",
+      "group": "空间管理系统",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "16-kong-jian-quan-xian-mei-ju-yu-qian-duan-quan-xian-xiao-yan",
+      "title": "空间权限枚举与前端权限校验",
+      "file": "16-kong-jian-quan-xian-mei-ju-yu-qian-duan-quan-xian-xiao-yan.md",
+      "section": "Deep Dive",
+      "group": "空间管理系统",
+      "level": "Beginner"
+    },
+    {
+      "slug": "17-websocket-shi-shi-bian-ji-jia-gou-xin-tiao-bao-huo-yu-zhi-shu-tui-bi-zhong-lian",
+      "title": "WebSocket 实时编辑架构：心跳保活与指数退避重连",
+      "file": "17-websocket-shi-shi-bian-ji-jia-gou-xin-tiao-bao-huo-yu-zhi-shu-tui-bi-zhong-lian.md",
+      "section": "Deep Dive",
+      "group": "实时协作编辑",
+      "level": "Advanced"
+    },
+    {
+      "slug": "18-cao-zuo-fang-dou-he-bing-bian-ma-qi-deltaencoder-jiang-di-dai-kuan-xiao-hao",
+      "title": "操作防抖合并编码器（DeltaEncoder）：降低带宽消耗",
+      "file": "18-cao-zuo-fang-dou-he-bing-bian-ma-qi-deltaencoder-jiang-di-dai-kuan-xiao-hao.md",
+      "section": "Deep Dive",
+      "group": "实时协作编辑",
+      "level": "Advanced"
+    },
+    {
+      "slug": "19-xie-zuo-xiao-xi-xie-yi-bian-ji-dong-zuo-tong-bu-yu-chong-tu-chu-li",
+      "title": "协作消息协议：编辑动作同步与冲突处理",
+      "file": "19-xie-zuo-xiao-xi-xie-yi-bian-ji-dong-zuo-tong-bu-yu-chong-tu-chu-li.md",
+      "section": "Deep Dive",
+      "group": "实时协作编辑",
+      "level": "Advanced"
+    },
+    {
+      "slug": "20-kong-jian-fen-xi-liu-da-wei-du-shi-yong-liang-fen-lei-biao-qian-da-xiao-yong-hu-xing-wei-pai-xing",
+      "title": "空间分析六大维度：使用量 / 分类 / 标签 / 大小 / 用户行为 / 排行",
+      "file": "20-kong-jian-fen-xi-liu-da-wei-du-shi-yong-liang-fen-lei-biao-qian-da-xiao-yong-hu-xing-wei-pai-xing.md",
+      "section": "Deep Dive",
+      "group": "数据分析与可视化",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "21-echarts-ji-cheng-yu-ci-yun-tu-biao-vue-echarts-echarts-wordcloud-ying-yong",
+      "title": "ECharts 集成与词云图表：vue-echarts + echarts-wordcloud 应用",
+      "file": "21-echarts-ji-cheng-yu-ci-yun-tu-biao-vue-echarts-echarts-wordcloud-ying-yong.md",
+      "section": "Deep Dive",
+      "group": "数据分析与可视化",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "22-http-ke-hu-duan-feng-zhuang-zi-dong-zhong-shi-qing-qiu-fang-dou-yu-401-tong-tiao-zhuan",
+      "title": "HTTP 客户端封装：自动重试、请求防抖与 401 统一跳转",
+      "file": "22-http-ke-hu-duan-feng-zhuang-zi-dong-zhong-shi-qing-qiu-fang-dou-yu-401-tong-tiao-zhuan.md",
+      "section": "Deep Dive",
+      "group": "工程化与基础设施",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "23-she-ji-ling-pai-xi-tong-css-bian-liang-qu-dong-de-zhu-ti-yu-shi-jue-gui-fan",
+      "title": "设计令牌系统：CSS 变量驱动的主题与视觉规范",
+      "file": "23-she-ji-ling-pai-xi-tong-css-bian-liang-qu-dong-de-zhu-ti-yu-shi-jue-gui-fan.md",
+      "section": "Deep Dive",
+      "group": "工程化与基础设施",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "24-openapi-zi-dong-sheng-cheng-ji-yu-atumijs-openapi-de-jie-kou-ceng-dai-ma-sheng-cheng",
+      "title": "OpenAPI 自动生成：基于 @umijs/openapi 的接口层代码生成",
+      "file": "24-openapi-zi-dong-sheng-cheng-ji-yu-atumijs-openapi-de-jie-kou-ceng-dai-ma-sheng-cheng.md",
+      "section": "Deep Dive",
+      "group": "工程化与基础设施",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "25-sheng-chan-gou-jian-you-hua-vite-fen-bao-ce-lue-vue-antd-echarts-fen-chi",
+      "title": "生产构建优化：Vite 分包策略（Vue / Antd / ECharts 分离）",
+      "file": "25-sheng-chan-gou-jian-you-hua-vite-fen-bao-ce-lue-vue-antd-echarts-fen-chi.md",
+      "section": "Deep Dive",
+      "group": "工程化与基础设施",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "26-dan-yuan-ce-shi-vitest-atvue-test-utils-ce-shi-ji-chu-she-shi",
+      "title": "单元测试：Vitest + @vue/test-utils 测试基础设施",
+      "file": "26-dan-yuan-ce-shi-vitest-atvue-test-utils-ce-shi-ji-chu-she-shi.md",
+      "section": "Deep Dive",
+      "group": "工程化与基础设施",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "27-yong-hu-guan-li-ye-mian-zhang-hao-sou-suo-jiao-se-biao-ji-yu-shan-chu",
+      "title": "用户管理页面：账号搜索、角色标记与删除",
+      "file": "27-yong-hu-guan-li-ye-mian-zhang-hao-sou-suo-jiao-se-biao-ji-yu-shan-chu.md",
+      "section": "Deep Dive",
+      "group": "后台管理面板",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "28-tu-pian-shen-he-guan-li-dai-shen-he-tong-guo-ju-jue-zhuang-tai-liu-zhuan",
+      "title": "图片审核管理：待审核 / 通过 / 拒绝状态流转",
+      "file": "28-tu-pian-shen-he-guan-li-dai-shen-he-tong-guo-ju-jue-zhuang-tai-liu-zhuan.md",
+      "section": "Deep Dive",
+      "group": "后台管理面板",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "29-kong-jian-guan-li-kong-jian-lie-biao-xiang-qing-yu-cheng-yuan-guan-li",
+      "title": "空间管理：空间列表、详情与成员管理",
+      "file": "29-kong-jian-guan-li-kong-jian-lie-biao-xiang-qing-yu-cheng-yuan-guan-li.md",
+      "section": "Deep Dive",
+      "group": "后台管理面板",
+      "level": "Intermediate"
+    }
+  ]
+}
