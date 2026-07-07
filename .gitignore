@@ -14,5 +14,9 @@ Thumbs.db
 .env.local
 .env.*.local
 
+# 面试分析文档（不提交仓库）
+导学-*.md
+面经-*.md
+
 
 

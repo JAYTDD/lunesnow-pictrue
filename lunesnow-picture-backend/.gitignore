@@ -1,10 +1,9 @@
 ### Custom ###
-# 环境相关配置
+# 环境相关配置（本地密钥文件，不提交）
 application-local.yml
 application-prod.yml
-application.yml
 
-# API测试环境配置
+# API测试环境配置（含会话 cookie，不提交）
 httpTest/http-client.env.json
 
 HELP.md
