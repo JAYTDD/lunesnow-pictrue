@@ -1,7 +1,6 @@
 <template>
   <div class="picture-list">
     <!-- 加载中显示骨架屏 -->
-    <!-- 暂无图片时显示空状态 -->
     <template v-if="loading && dataList.length === 0">
       <div class="picture-list-grid picture-list-grid--skeleton">
         <div class="picture-card skeleton" v-for="i in 20" :key="'sk-' + i">
@@ -15,6 +14,7 @@
       </div>
     </template>
     <a-empty v-else-if="!loading && dataList.length === 0" description="暂无图片" />
+
     <!-- 图片列表：按行虚拟化，仅渲染可视区 -->
     <div
       v-else
@@ -182,7 +182,7 @@ const totalSize = computed(() => {
 
 // 使用窗口级虚拟滚动，仅渲染可视区内的行
 const virtualizer = useWindowVirtualizer({
-  count: () => pictureRows.value.length,
+  count: pictureRows.value.length,
   estimateSize: () => estimateRowHeight.value,
   overscan: 1,
 })
@@ -293,8 +293,8 @@ const doShare = (picture: API.PictureVO, e: MouseEvent) => {
 watch(
   [pictureIdsSignature, () => props.showOp],
   () => {
-    pruneImageState()
-    scheduleMeasure()
+    pruneImageState() // 清理已失效的图片状态
+    scheduleMeasure() // 重测布局
   },
   { flush: 'post' },
 )
@@ -305,9 +305,10 @@ onMounted(() => {
     containerWidth.value = virtualListRef.value.clientWidth || DEFAULT_CONTAINER_WIDTH
     scheduleMeasure()
   }
+  // 监听容器宽度变化，动态调整列数并重算虚拟滚动
   if (typeof ResizeObserver !== 'undefined' && virtualListRef.value) {
     resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0]
+      const entry = entries[0] // 取第一个条目，即容器宽度变化的条目
       if (!entry) return
       containerWidth.value = entry.contentRect.width || DEFAULT_CONTAINER_WIDTH
       scheduleMeasure()

@@ -11,10 +11,10 @@ export interface EditOperation {
 export type FlushCallback = (ops: EditOperation[]) => void
 
 export default class DeltaEncoder {
-  private pendingOps: Map<string, number> = new Map()
-  private flushTimer: ReturnType<typeof setTimeout> | null = null
-  private flushCallback: FlushCallback
-  private readonly FLUSH_INTERVAL: number
+  private pendingOps: Map<string, number> = new Map() // 待发送操作队列
+  private flushTimer: ReturnType<typeof setTimeout> | null = null // 聚合定时器实例
+  private flushCallback: FlushCallback // 聚合后的回调函数
+  private readonly FLUSH_INTERVAL: number // 聚合窗口（毫秒），默认 100ms
 
   /**
    * @param callback 聚合后的回调函数
@@ -30,8 +30,8 @@ export default class DeltaEncoder {
    * 相同操作会累计计数，100ms 后统一发送
    */
   pushAction(action: string): void {
-    const count = this.pendingOps.get(action) || 0
-    this.pendingOps.set(action, count + 1)
+    const count = this.pendingOps.get(action) || 0 // 获取当前操作计数，若不存在则设为 0
+    this.pendingOps.set(action, count + 1) // 累加操作计数
 
     // 首次操作时启动定时器
     if (this.flushTimer === null) {
@@ -45,6 +45,7 @@ export default class DeltaEncoder {
    * 聚合并触发回调
    */
   private flush(): void {
+    // 检查队列是否为空
     if (this.pendingOps.size === 0) {
       this.flushTimer = null
       return

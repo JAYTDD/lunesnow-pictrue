@@ -1,0 +1,110 @@
+<mxfile host="app.diagrams.net" modified="2026-07-07T21:33:00.000Z" agent="CodeBuddy" version="24.0.0" type="device">
+  <diagram id="picturelist-virtual-flow" name="PictureList虚拟滚动流程图">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="840" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="雪屿云图库 · PictureList 虚拟滚动完整逻辑流程图" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="300" y="16" width="520" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ① 初始化 -->
+        <mxCell id="init" value="① 组件初始化&lt;br&gt;接收 Props：dataList / loading / showOp / canEdit / canDelete / onReload&lt;br&gt;初始化响应式状态：imgErrors、loadedImages、virtualListRef、containerWidth=1280、resizeObserver、pendingMeasure、isUnmounted" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="380" y="70" width="320" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- ② 响应式计算链 -->
+        <mxCell id="calc" value="② 响应式计算链（computed）&lt;br&gt;columnCount ← resolvePictureListColumnCount(containerWidth)&lt;br&gt;gridGap ← resolvePictureListGap(containerWidth)&lt;br&gt;pictureRows ← groupPicturesByRow(dataList, columnCount)&lt;br&gt;estimateRowHeight ← estimatePictureRowHeight(宽/列/距/showOp)&lt;br&gt;totalSize ← 行数 × estimateRowHeight&lt;br&gt;windowStyle ← {--picture-columns, --picture-gap}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="380" y="184" width="320" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- ③ 虚拟滚动器 -->
+        <mxCell id="virt" value="③ 虚拟滚动器&lt;br&gt;useWindowVirtualizer({ count: 总行数, estimateSize, overscan:1 })&lt;br&gt;getVirtualItems() → 返回可视区行&lt;br&gt;measure() → 重新测量实际高度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="380" y="354" width="320" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ④ onMounted -->
+        <mxCell id="mount" value="④ onMounted 挂载&lt;br&gt;读取 virtualListRef.clientWidth → containerWidth（实际宽度）&lt;br&gt;scheduleMeasure() → nextTick → virtualizer.measure()&lt;br&gt;创建 ResizeObserver 监听容器宽度变化&lt;br&gt;　→ 更新 containerWidth → scheduleMeasure()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="380" y="464" width="320" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- ⑤ 模板渲染 -->
+        <mxCell id="render" value="⑤ 模板渲染&lt;br&gt;loading &amp;&amp; 空 → 骨架屏；空 → a-empty&lt;br&gt;否则：容器 height = totalSize&lt;br&gt;windowStyle 内 v-for 可视行 translateY(virtualRow.start)&lt;br&gt;行内 v-for picture in pictureRows[index] 渲染卡片" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="380" y="590" width="320" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- ⑩ 卸载 -->
+        <mxCell id="unmount" value="⑩ onUnmounted 卸载&lt;br&gt;isUnmounted = true&lt;br&gt;resizeObserver.disconnect()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="380" y="716" width="320" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- ⑥ 图片加载事件 -->
+        <mxCell id="img" value="⑥ 图片加载事件&lt;br&gt;@load → handleImgLoad → loadedImages.add + scheduleMeasure()&lt;br&gt;@error → handleImgError → imgErrors.add（显示占位图）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="184" width="300" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- ⑦ watch 数据变化 -->
+        <mxCell id="watch" value="⑦ watch 数据变化&lt;br&gt;监听 pictureIdsSignature / showOp 变化&lt;br&gt;pruneImageState() → 清理失效图片状态&lt;br&gt;scheduleMeasure() → 重测布局" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="354" width="300" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ⑧ 用户交互 -->
+        <mxCell id="interact" value="⑧ 用户交互（卡片操作区）&lt;br&gt;点击 → doClickPicture → /picture/:id&lt;br&gt;分享 → doShare → 打开 ShareModal&lt;br&gt;搜索 → doSearch → /search_picture&lt;br&gt;编辑 → doEdit → /add_picture&lt;br&gt;删除 → doDelete → API → onReload" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="720" y="300" width="320" height="118" as="geometry" />
+        </mxCell>
+
+        <!-- ⑨ 无限滚动 -->
+        <mxCell id="infinite" value="⑨ 无限滚动（父组件 useInfiniteScroll）&lt;br&gt;loadMoreRef 哨兵元素（在 PictureList 外部）&lt;br&gt;IntersectionObserver 监听哨兵进入视口&lt;br&gt;→ loadMore() 追加数据 → dataList 变化 → pictureRows 重算" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="720" y="448" width="320" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 运行时循环 -->
+        <mxCell id="loop" value="运行时循环&lt;br&gt;滚动 / 图片加载 / 尺寸变化 / 数据变化&lt;br&gt;→ scheduleMeasure() → virtualizer.measure()&lt;br&gt;→ 重新计算可视行 → 重渲染" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;align=left;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="588" width="320" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- 边 -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333;" edge="1" parent="1" source="init" target="calc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333;" edge="1" parent="1" source="calc" target="virt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333;" edge="1" parent="1" source="virt" target="mount">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333;" edge="1" parent="1" source="mount" target="render">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333;" edge="1" parent="1" source="render" target="unmount">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333;" edge="1" parent="1" source="render" target="img">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d79b00;dashed=1;" edge="1" parent="1" source="img" target="virt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;" edge="1" parent="1" source="calc" target="watch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;dashed=1;" edge="1" parent="1" source="watch" target="virt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b85450;" edge="1" parent="1" source="render" target="interact">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;" edge="1" parent="1" source="infinite" target="calc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;dashed=1;" edge="1" parent="1" source="virt" target="loop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;dashed=1;" edge="1" parent="1" source="loop" target="render">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

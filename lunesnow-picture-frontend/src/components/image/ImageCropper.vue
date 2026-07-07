@@ -30,15 +30,11 @@
         <a-button v-if="isEditingByMe" danger ghost size="small" @click="confirmExitEdit">
           退出编辑
         </a-button>
-        <a-button v-else type="primary" ghost size="small" disabled>
-          申请编辑
-        </a-button>
+        <a-button v-else type="primary" ghost size="small" disabled> 申请编辑 </a-button>
       </div>
       <!-- 无人编辑 -->
       <div v-else class="lock-panel-idle">
-        <a-button type="primary" ghost @click="enterEdit">
-          进入编辑
-        </a-button>
+        <a-button type="primary" ghost @click="enterEdit"> 进入编辑 </a-button>
       </div>
     </div>
     <div style="margin-bottom: 16px" />
@@ -77,12 +73,14 @@ import DeltaEncoder from '@/utils/DeltaEncoder.ts'
 import { PICTURE_EDIT_ACTION_ENUM, PICTURE_EDIT_MESSAGE_TYPE_ENUM } from '@/constants/picture.ts'
 import { SPACE_TYPE_ENUM } from '@/constants/space.ts'
 
+// 图片裁切器组件的 props 定义
 interface Props {
-  imageUrl?: string
-  picture?: API.PictureVO
-  spaceId?: number
-  space?: API.SpaceVO
-  onSuccess?: (newPicture: API.PictureVO) => void
+  imageUrl?: string // 图片 URL
+  visible?: boolean // 是否可见
+  picture?: API.PictureVO // 图片信息VO
+  spaceId?: number // 空间 ID
+  space?: API.SpaceVO // 空间信息VO
+  onSuccess?: (newPicture: API.PictureVO) => void // 上传成功回调
 }
 
 const props = defineProps<Props>()
@@ -98,6 +96,7 @@ const cropperRef = ref()
 // ====== 跨域图片处理：URL 转 Blob 避免 Canvas 被污染 ======
 const imageUrlBlob = ref('')
 
+// 释放 Blob URL，避免内存泄漏
 const releaseBlobUrl = () => {
   if (imageUrlBlob.value && imageUrlBlob.value.startsWith('blob:')) {
     URL.revokeObjectURL(imageUrlBlob.value)
@@ -169,6 +168,7 @@ const handleUpload = async ({ file }: any) => {
   try {
     const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id } : {}
     params.spaceId = props.spaceId
+    // 上传图片
     const res = await uploadPictureUsingPost(params, {}, file)
     if (res.data.code === 0 && res.data.data) {
       message.success('图片上传成功')
@@ -178,7 +178,7 @@ const handleUpload = async ({ file }: any) => {
     } else {
       message.error('图片上传失败，' + res.data.message)
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('图片上传失败', error)
     message.error('图片上传失败，' + error.message)
   }
@@ -220,14 +220,7 @@ const loginUser = loginUserStore.loginUser
 
 // 正在编辑的用户
 const editingUser = ref<API.UserVO>()
-// 当前用户是否可进入编辑
-const canEnterEdit = computed(() => {
-  return !editingUser.value
-})
-// 正在编辑的用户是本人，可退出编辑
-const canExitEdit = computed(() => {
-  return editingUser.value?.id === loginUser.id
-})
+
 // 可以点击编辑图片的操作按钮
 const canEdit = computed(() => {
   // 不是团队空间，默认就可以编辑
@@ -251,14 +244,15 @@ const lockDisabledReason = computed(() => {
   return `${editingUser.value.userName} 正在编辑，请等待退出后操作`
 })
 
+const editingStartTime = ref<number>(0) // 编辑开始时间
+const editingDuration = ref('') // 编辑时长
 // 编辑时长计时器
-const editingStartTime = ref<number>(0)
-const editingDuration = ref('')
 let durationTimer: ReturnType<typeof setInterval> | null = null
 
+// 开始编辑时长计时
 const startDurationTimer = () => {
   stopDurationTimer()
-  editingStartTime.value = Date.now()
+  editingStartTime.value = Date.now() // 记录编辑开始时间
   durationTimer = setInterval(() => {
     const elapsed = Math.floor((Date.now() - editingStartTime.value) / 1000)
     const min = Math.floor(elapsed / 60)
@@ -267,6 +261,7 @@ const startDurationTimer = () => {
   }, 1000)
 }
 
+// 停止编辑时长计时
 const stopDurationTimer = () => {
   if (durationTimer) {
     clearInterval(durationTimer)
@@ -288,8 +283,8 @@ const confirmExitEdit = () => {
 }
 
 // 编写 WebSocket 逻辑
-let websocket: PictureEditWebSocket | null
-let deltaEncoder: DeltaEncoder | null
+let websocket: PictureEditWebSocket | null // WebSocket 连接实例
+let deltaEncoder: DeltaEncoder | null // Delta 编码器实例
 
 // 标记当前操作是否来自远程 WebSocket，防止广播回环
 let isRemoteAction = false
@@ -332,7 +327,7 @@ const initWebsocket = () => {
   // 创建 DeltaEncoder，回调为发送 BATCH 消息
   deltaEncoder = new DeltaEncoder((ops) => {
     websocket?.sendMessage({
-      type: PICTURE_EDIT_MESSAGE_TYPE_ENUM.BATCH,
+      type: PICTURE_EDIT_MESSAGE_TYPE_ENUM.BATCH, // 编辑操作类型
       ops: ops,
     })
   })
@@ -340,16 +335,19 @@ const initWebsocket = () => {
   websocket.connect()
 
   // 监听一系列的事件
+  // 通知消息
   websocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.INFO, (msg) => {
     console.log('收到通知消息：', msg)
     message.info(msg.message)
   })
 
+  // 错误通知
   websocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.ERROR, (msg) => {
     console.log('收到错误通知：', msg)
     message.error(msg.message)
   })
 
+  // 进入编辑状态通知
   websocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.ENTER_EDIT, (msg) => {
     console.log('收到进入编辑状态的消息：', msg)
     editingUser.value = msg.user
@@ -362,6 +360,7 @@ const initWebsocket = () => {
     }
   })
 
+  // 编辑操作通知
   websocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EDIT_ACTION, (msg) => {
     console.log('收到编辑操作的消息：', msg)
     // 不弹通知，避免频繁操作时弹窗刷屏
@@ -374,10 +373,11 @@ const initWebsocket = () => {
     }
   })
 
+  // 退出编辑状态通知
   websocket.on(PICTURE_EDIT_MESSAGE_TYPE_ENUM.EXIT_EDIT, (msg) => {
     console.log('收到退出编辑状态的消息：', msg)
     editingUser.value = undefined
-    stopDurationTimer()
+    stopDurationTimer() // 停止编辑时长计时
     // 区分自己退出和他人退出
     if (msg.user?.id === loginUser.id) {
       message.success('已退出编辑')
@@ -392,20 +392,18 @@ const initWebsocket = () => {
     message.warning(`连接已断开，正在第 ${data.retryCount} 次重连...`)
   })
 
+  // 重连失败通知
   websocket.on('reconnect_failed', () => {
     message.error('重连失败次数过多，请检查网络后刷新页面')
   })
 }
 
 // 监听 visible 和团队空间变化，初始化 WebSocket 连接
-watch(
-  [() => visible.value, isTeamSpace],
-  () => {
-    if (isTeamSpace.value && visible.value) {
-      initWebsocket()
-    }
-  },
-)
+watch([() => visible.value, isTeamSpace], () => {
+  if (isTeamSpace.value && visible.value) {
+    initWebsocket()
+  }
+})
 
 // 组件销毁时，断开 WebSocket 连接
 onUnmounted(() => {
