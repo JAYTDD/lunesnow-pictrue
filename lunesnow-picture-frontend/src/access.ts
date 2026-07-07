@@ -5,12 +5,13 @@ import { message } from 'ant-design-vue'
 let firstFetchLoginUser = true
 
 router.beforeEach((to, from, next) => {
+  // 公共页面：无需登录即可访问
   const publicPages = ['/user/login', '/user/register']
   if (publicPages.includes(to.path)) {
     next()
     return
   }
-
+  // 登录校验：必须登录才能访问
   const loginUserStore = useLoginUserStore()
   if (firstFetchLoginUser) {
     firstFetchLoginUser = false
@@ -23,6 +24,8 @@ router.beforeEach((to, from, next) => {
     next(`/user/login?redirect=${to.fullPath}`)
     return
   }
+
+  // 管理员权限校验
   if (to.path.startsWith('/admin') && loginUser.userRole !== 'admin') {
     message.error('没有权限')
     next(`/user/login?redirect=${to.fullPath}`)
