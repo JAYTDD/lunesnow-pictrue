@@ -1,6 +1,3 @@
-// 虚拟网格常驻渲染的最大卡片数（已废弃，保留常量避免外部引用报错）
-export const MAX_RENDERED_ITEMS = 16
-
 // 根据容器宽度决定网格列数
 export function resolvePictureListColumnCount(width: number) {
   if (width <= 480) return 1
@@ -49,27 +46,4 @@ export function estimatePictureRowHeight(params: {
 }) {
   const cardHeight = estimatePictureCardHeight(params)
   return cardHeight + params.gridGap
-}
-
-export function computePictureListStartRow(params: {
-  scrollTop: number
-  viewportHeight: number
-  listTop: number
-  rowStride: number
-  totalRows: number
-  maxWindowRows: number
-}) {
-  const safeRowStride = Math.max(1, params.rowStride)
-  const visibleTop = Math.max(0, params.scrollTop - params.listTop)
-  const visibleBottom = Math.max(0, params.scrollTop + params.viewportHeight - params.listTop)
-  const visibleRows = Math.max(
-    1,
-    Math.ceil(Math.max(0, visibleBottom - visibleTop) / safeRowStride),
-  )
-  const bufferRows = Math.max(0, params.maxWindowRows - visibleRows)
-  const maxStartRow = Math.max(0, params.totalRows - params.maxWindowRows)
-  return Math.min(
-    maxStartRow,
-    Math.max(0, Math.floor(visibleTop / safeRowStride) - Math.min(1, bufferRows)),
-  )
 }

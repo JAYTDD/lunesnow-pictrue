@@ -19,6 +19,11 @@ let lastErrorMsg = ''
 let lastErrorTime = 0
 const ERROR_COOLDOWN = 5000
 
+/**
+ * 全局错误弹窗防抖：同类错误 5 秒内只弹一次
+ * @param msg 错误信息
+ * @returns
+ */
 function showErrorOnce(msg: string) {
   const now = Date.now()
   if (msg === lastErrorMsg && now - lastErrorTime < ERROR_COOLDOWN) {
@@ -34,7 +39,7 @@ function showErrorOnce(msg: string) {
 const myAxios = axios.create({
   baseURL: import.meta.env.PROD ? PROD_BASE_URL : DEV_BASE_URL,
   timeout: REQUEST_TIMEOUT,
-  withCredentials: true,
+  withCredentials: true, // 允许携带 Cookie
   headers: {
     'Content-Type': 'application/json',
   },
@@ -53,6 +58,7 @@ myAxios.interceptors.request.use((config) => {
 // 判断是否应重试（5xx / 网络错误 / 超时）
 function shouldRetry(error: any): boolean {
   const { response, message: errMsg } = error
+  // 没有响应时，检查是否为网络错误或超时
   if (!response) {
     return (
       errMsg?.includes('timeout') ||
@@ -96,6 +102,7 @@ function redirectToLogin() {
   }, 3000)
 }
 
+// 响应拦截器
 myAxios.interceptors.response.use(
   (response: AxiosResponse) => {
     const { data } = response

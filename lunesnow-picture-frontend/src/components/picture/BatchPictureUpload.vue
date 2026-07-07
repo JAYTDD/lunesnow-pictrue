@@ -14,7 +14,9 @@
           <loading-outlined v-if="phase === 'uploading'" />
           <plus-outlined v-else />
           <div class="ant-upload-text">
-            {{ phase === 'done' ? '上传完成' : phase === 'uploading' ? '上传中...' : '选择多张图片' }}
+            {{
+              phase === 'done' ? '上传完成' : phase === 'uploading' ? '上传中...' : '选择多张图片'
+            }}
           </div>
         </div>
       </a-upload>
@@ -29,7 +31,9 @@
         <span class="queue-count">（{{ uploadItems.length }} 张）</span>
       </span>
       <span class="queue-actions">
-        <a-button v-if="!uploadQueue.isPaused" size="small" type="link" @click="doPause">暂停</a-button>
+        <a-button v-if="!uploadQueue.isPaused" size="small" type="link" @click="doPause"
+          >暂停</a-button
+        >
         <a-button v-else size="small" type="link" @click="doResume">继续</a-button>
         <a-button size="small" type="link" danger @click="doCancelAll">全部取消</a-button>
       </span>
@@ -41,7 +45,10 @@
         v-for="(item, index) in uploadItems"
         :key="item.id"
         class="batch-item"
-        :class="{ 'batch-item--done': item.status === 'done', 'batch-item--error': item.status === 'error' }"
+        :class="{
+          'batch-item--done': item.status === 'done',
+          'batch-item--error': item.status === 'error',
+        }"
         :style="{ '--item-index': index }"
       >
         <span class="batch-item-name">{{ item.fileName }}</span>
@@ -104,6 +111,8 @@ import { uploadPictureUsingPost } from '@/api/pictureController.ts'
 import { compressImage, formatFileSize } from '@/utils/compressImage'
 import UploadQueue from '@/utils/uploadQueue'
 
+// 一个上传项的完整信息
+// status 流转：waiting → compressing(可选) → uploading → done/error
 interface UploadItem {
   id: number
   fileName: string
@@ -113,6 +122,9 @@ interface UploadItem {
   picture?: API.PictureVO
 }
 
+// 组件属性
+// spaceId：空间ID，用于指定上传图片的目标空间
+// onBatchDone：完成后回调，参数为上传成功的图片列表
 interface Props {
   spaceId?: number | string
   onBatchDone?: (pictures: API.PictureVO[]) => void
@@ -122,37 +134,51 @@ const props = withDefaults(defineProps<Props>(), {
   onBatchDone: undefined,
 })
 
+// 组件事件
+// done：上传完成，参数为上传成功的图片列表
 const emit = defineEmits<{
   (e: 'done', pictures: API.PictureVO[]): void
 }>()
 
-let nextId = 0
-let cancelled = false
-const uploadQueue = new UploadQueue(3)
-const uploadItems = ref<UploadItem[]>([])
-const phase = ref<'collecting' | 'uploading' | 'done'>('collecting')
+let nextId = 0 // 自增ID，给每个文件唯一标识
+let cancelled = false // 用户取消时置 true，防止 phase 切到 done
+const uploadQueue = new UploadQueue(3) // 并发队列，最多同时跑 3 个
+const uploadItems = ref<UploadItem[]>([]) // 用户已选的全部文件
+const phase = ref<'collecting' | 'uploading' | 'done'>('collecting') // 三阶段：收集、上传、完成
 
+// 已上传的图片列表
 const uploadedPictures = computed(() =>
   uploadItems.value
     .filter((item) => item.status === 'done' && item.picture)
     .map((item) => item.picture!),
 )
 
+// 已上传的图片数量
 const uploadedCount = computed(() => uploadedPictures.value.length)
 
+// 预览图片列表
+// 最多显示 3 张
 const previewPictures = computed(() => uploadedPictures.value.slice(0, 3))
 
+// 上传状态标签
+// 显示等待中、压缩中、上传中、成功、失败
 const statusLabel = (item: UploadItem) => {
   switch (item.status) {
-    case 'waiting': return '等待中'
-    case 'compressing': return '压缩中'
-    case 'uploading': return '上传中'
-    case 'done': return '✓'
-    case 'error': return '失败'
-    default: return ''
+    case 'waiting':
+      return '等待中'
+    case 'compressing':
+      return '压缩中'
+    case 'uploading':
+      return '上传中'
+    case 'done':
+      return '✓'
+    case 'error':
+      return '失败'
+    default:
+      return ''
   }
 }
-
+// 暂停上传
 const doPause = () => {
   uploadQueue.pause()
 }
@@ -168,7 +194,8 @@ const doCancelAll = () => {
   uploadItems.value = []
   phase.value = 'collecting'
 }
-
+// 完成上传
+// 触发 done 事件，参数为上传成功的图片列表
 const doBatchDone = () => {
   const pictures = uploadedPictures.value
   if (props.onBatchDone) {
@@ -177,6 +204,8 @@ const doBatchDone = () => {
   emit('done', pictures)
 }
 
+// 处理上传文件
+// 将文件添加到上传队列中
 const handleUpload = ({ file }: any) => {
   const item = reactive<UploadItem>({
     id: ++nextId,
@@ -191,6 +220,9 @@ const handleUpload = ({ file }: any) => {
 const doCreate = () => {
   cancelled = false
   phase.value = 'uploading'
+
+  /** 上传队列中的任务，按顺序执行 */
+  // 每个任务返回一个 Promise，用于等待所有任务完成
   const promises = uploadItems.value.map((item) =>
     uploadQueue.enqueue(async () => {
       let uploadFile: File = item.file
@@ -212,7 +244,7 @@ const doCreate = () => {
 
       const params: API.PictureUploadRequest = {}
       if (props.spaceId) {
-        params.spaceId = props.spaceId as any
+        params.spaceId = props.spaceId as number
       }
 
       const res = await uploadPictureUsingPost({}, params, uploadFile, {
@@ -223,6 +255,7 @@ const doCreate = () => {
         },
       } as any)
 
+      // 上传成功
       if (res.data.code === 0 && res.data.data) {
         item.status = 'done'
         item.progress = 100
@@ -234,6 +267,7 @@ const doCreate = () => {
     }),
   )
 
+  // 等待所有任务完成
   Promise.all(promises).finally(() => {
     if (!cancelled) {
       phase.value = 'done'
@@ -241,6 +275,11 @@ const doCreate = () => {
   })
 }
 
+/**
+ * 上传前校验文件格式
+ * @param file 上传的文件
+ * @returns 是否支持上传
+ */
 const beforeUpload = (file: UploadProps['fileList'][number]) => {
   const isSupported =
     file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp'
@@ -426,8 +465,12 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .batch-preview h4 {

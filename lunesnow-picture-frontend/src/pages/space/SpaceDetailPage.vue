@@ -89,26 +89,28 @@ import { SPACE_PERMISSION_ENUM, SPACE_TYPE_MAP } from '@/constants/space.ts'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 
 interface Props {
-  id: string | number
+  id: number | undefined // 空间ID
 }
 
 const router = useRouter()
 const props = defineProps<Props>()
 const space = ref<API.SpaceVO>({})
 
+// 权限检查函数
 function createPermissionChecker(permission: string) {
   return computed(() => {
+    // 检查空间权限列表是否包含指定权限
     return (space.value.permissionList ?? []).includes(permission)
   })
 }
-
-const canManageSpaceUser = createPermissionChecker(SPACE_PERMISSION_ENUM.SPACE_USER_MANAGE)
-const canUploadPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_UPLOAD)
-const canEditPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
-const canDeletePicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
+const canManageSpaceUser = createPermissionChecker(SPACE_PERMISSION_ENUM.SPACE_USER_MANAGE) // 成员管理权限
+const canUploadPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_UPLOAD) // 上传图片权限
+const canEditPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT) // 编辑图片权限
+const canDeletePicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE) // 删除图片权限
 
 const fetchSpaceDetail = async () => {
   try {
+    // 获取空间详情
     const res = await getSpaceVoByIdUsingGet({
       id: props.id,
     })
@@ -127,8 +129,8 @@ onMounted(() => {
   fetchData()
 })
 
-const dataList = ref<API.PictureVO[]>([])
-const total = ref(0)
+const dataList = ref<API.PictureVO[]>([]) // 图片列表
+const total = ref(0) // 总记录数
 const loading = ref(true)
 
 const searchParams = ref<API.PictureQueryRequest>({
@@ -145,6 +147,7 @@ const buildParams = () => {
   }
 }
 
+// 获取空间下的图片列表
 const fetchData = async () => {
   loading.value = true
   searchParams.value.current = 1
@@ -164,6 +167,7 @@ const fetchData = async () => {
   resetInfinite()
 }
 
+// 加载更多图片
 const loadMore = async (): Promise<boolean> => {
   if (dataList.value.length >= total.value) return false
   searchParams.value.current = (searchParams.value.current ?? 1) + 1

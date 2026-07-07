@@ -1,7 +1,5 @@
 <template>
-  <div id="mySpacePage">
-    <p>正在跳转，请稍后。。。</p>
-  </div>
+  <div id="mySpacePage"></div>
 </template>
 
 <script setup lang="ts">

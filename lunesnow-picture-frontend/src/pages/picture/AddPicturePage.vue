@@ -235,7 +235,6 @@ const imageCropperRef = ref()
 
 // 编辑图片
 const doEditPicture = async () => {
-  console.log(picture.value?.url)
   imageCropperRef.value?.openModal()
 }
 

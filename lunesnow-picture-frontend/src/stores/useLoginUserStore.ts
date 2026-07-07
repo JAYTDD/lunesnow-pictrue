@@ -4,6 +4,7 @@ import { getLoginUserUsingGet } from '@/api/userController.ts'
 
 const STORAGE_KEY = 'loginUser'
 
+// 从本地存储加载登录用户信息
 function loadFromStorage(): API.LoginUserVO | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -29,6 +30,7 @@ export const useLoginUserStore = defineStore('loginUser', () => {
       const res = await getLoginUserUsingGet()
       if (res.data.code === 0 && res.data.data) {
         loginUser.value = res.data.data
+        // 存储到本地存储
         localStorage.setItem(STORAGE_KEY, JSON.stringify(loginUser.value))
       }
     } catch {
@@ -40,7 +42,7 @@ export const useLoginUserStore = defineStore('loginUser', () => {
    * 设置登录用户
    * @param newLoginUser
    */
-  function setLoginUser(newLoginUser: any) {
+  function setLoginUser(newLoginUser: API.LoginUserVO) {
     loginUser.value = newLoginUser
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newLoginUser))
   }

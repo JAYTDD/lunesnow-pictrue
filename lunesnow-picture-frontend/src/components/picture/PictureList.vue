@@ -21,7 +21,7 @@
       ref="virtualListRef"
       class="picture-list-virtual"
       data-testid="picture-list-virtual"
-      :style="{ height: `${virtualizer.getTotalSize()}px` }"
+      :style="{ height: `${totalSize}px` }"
     >
       <div class="picture-list-window" :style="windowStyle">
         <div
@@ -143,6 +143,7 @@ const virtualListRef = ref<HTMLElement>()
 const containerWidth = ref(DEFAULT_CONTAINER_WIDTH)
 let resizeObserver: ResizeObserver | null = null
 let pendingMeasure = false
+let isUnmounted = false
 
 // 聚合多次触发，避免批量图片加载时频繁重测
 const scheduleMeasure = () => {
@@ -150,6 +151,7 @@ const scheduleMeasure = () => {
   pendingMeasure = true
   nextTick(() => {
     pendingMeasure = false
+    if (isUnmounted) return
     virtualizer.value.measure()
   })
 }
@@ -171,11 +173,18 @@ const estimateRowHeight = computed(() =>
   }),
 )
 
+// 容器总高度（与虚拟器的 getTotalSize 一致，确保 scroll 范围匹配）
+const totalSize = computed(() => {
+  const n = pictureRows.value.length
+  if (n === 0) return 0
+  return n * estimateRowHeight.value
+})
+
 // 使用窗口级虚拟滚动，仅渲染可视区内的行
 const virtualizer = useWindowVirtualizer({
   count: () => pictureRows.value.length,
   estimateSize: () => estimateRowHeight.value,
-  overscan: 5,
+  overscan: 1,
 })
 
 // 通过 CSS 变量把列数、间距注入到每行
@@ -292,6 +301,10 @@ watch(
 
 // 监听容器宽度变化，动态调整列数并重算虚拟滚动
 onMounted(() => {
+  if (virtualListRef.value) {
+    containerWidth.value = virtualListRef.value.clientWidth || DEFAULT_CONTAINER_WIDTH
+    scheduleMeasure()
+  }
   if (typeof ResizeObserver !== 'undefined' && virtualListRef.value) {
     resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0]
@@ -304,6 +317,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  isUnmounted = true
   resizeObserver?.disconnect()
 })
 </script>

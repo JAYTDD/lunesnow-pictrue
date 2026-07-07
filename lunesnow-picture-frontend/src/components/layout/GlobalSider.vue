@@ -1,11 +1,6 @@
 <template>
   <div id="globalSider">
-    <a-layout-sider
-      v-if="loginUserStore.loginUser.id"
-      width="200"
-      breakpoint="lg"
-      collapsed-width="0"
-    >
+    <a-layout-sider width="200" breakpoint="lg" collapsed-width="0">
       <a-menu
         v-model:selectedKeys="current"
         mode="inline"
@@ -78,7 +73,6 @@ const fetchTeamSpaceList = async () => {
     message.error('加载我的团队空间失败，' + res.data.message)
   }
 }
-
 /**
  * 监听变量，改变时触发数据的重新加载
  */
@@ -98,7 +92,7 @@ router.afterEach((to) => {
 })
 
 // 路由跳转事件
-const doMenuClick = ({ key }) => {
+const doMenuClick = ({ key }: { key: string }) => {
   router.push(key)
 }
 </script>

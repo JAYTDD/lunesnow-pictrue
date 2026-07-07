@@ -20,7 +20,9 @@
         <RouterLink to="/user/register">去注册</RouterLink>
       </div>
       <a-form-item>
-        <a-button type="primary" html-type="submit" style="width: 100%" :loading="loading">登录</a-button>
+        <a-button type="primary" html-type="submit" style="width: 100%" :loading="loading"
+          >登录</a-button
+        >
       </a-form-item>
     </a-form>
   </div>
@@ -44,7 +46,7 @@ const formState = reactive<API.UserLoginRequest>({
 
 const loginUserStore = useLoginUserStore()
 
-const handleSubmit = async (values: any) => {
+const handleSubmit = async (values: API.UserLoginRequest) => {
   loading.value = true
   let res
   try {
@@ -53,8 +55,12 @@ const handleSubmit = async (values: any) => {
     loading.value = false
   }
   if (res.data.code === 0 && res.data.data) {
+    // 登录成功，更新登录用户信息
     await loginUserStore.fetchLoginUser()
     message.success('登录成功')
+    // 登录成功后，重定向到目标页面或首页
+    // 如果有 redirect 参数，重定向到 redirect 参数指定的页面
+    // 如果没有 redirect 参数，重定向到首页
     const redirect = route.query.redirect as string
     router.push({
       path: redirect || '/',
