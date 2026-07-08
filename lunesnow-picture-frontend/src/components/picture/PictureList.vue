@@ -201,6 +201,7 @@ const pictureIdsSignature = computed(() =>
     .join(','),
 )
 
+// 清理已失效的图片状态
 const pruneImageState = () => {
   const validIds = new Set(
     props.dataList
@@ -227,12 +228,14 @@ const pruneImageState = () => {
   if (loadedImageChanged) triggerRef(loadedImages)
 }
 
+// 图片加载错误处理
 const handleImgError = (id: number) => {
   if (!id) return
   imgErrors.value.add(id)
   triggerRef(imgErrors)
 }
 
+// 图片加载成功处理
 const handleImgLoad = (id: number) => {
   if (!id) return
   loadedImages.value.add(id)
@@ -241,17 +244,20 @@ const handleImgLoad = (id: number) => {
   scheduleMeasure()
 }
 
+// 点击图片跳转详情页
 const doClickPicture = (picture: API.PictureVO) => {
   router.push({
     path: `/picture/${picture.id}`,
   })
 }
 
+// 搜索图片
 const doSearch = (picture: API.PictureVO, e: MouseEvent) => {
   e.stopPropagation()
   router.push(`/search_picture?pictureId=${picture.id}`)
 }
 
+// 编辑图片
 const doEdit = (picture: API.PictureVO, e: MouseEvent) => {
   e.stopPropagation()
   router.push({
@@ -263,6 +269,7 @@ const doEdit = (picture: API.PictureVO, e: MouseEvent) => {
   })
 }
 
+// 删除图片
 const doDelete = async (picture: API.PictureVO, e: MouseEvent) => {
   e.stopPropagation()
   const id = picture.id
@@ -278,9 +285,10 @@ const doDelete = async (picture: API.PictureVO, e: MouseEvent) => {
   }
 }
 
-const shareModalRef = ref()
-const shareLink = ref('')
+const shareModalRef = ref() // 分享弹窗引用
+const shareLink = ref('') // 分享链接
 
+// 分享图片
 const doShare = (picture: API.PictureVO, e: MouseEvent) => {
   e.stopPropagation()
   shareLink.value = `${window.location.protocol}//${window.location.host}/picture/${picture.id}`

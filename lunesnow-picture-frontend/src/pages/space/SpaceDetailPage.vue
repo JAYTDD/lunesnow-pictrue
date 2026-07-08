@@ -108,9 +108,9 @@ const canUploadPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_U
 const canEditPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT) // 编辑图片权限
 const canDeletePicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE) // 删除图片权限
 
+// 获取空间详情
 const fetchSpaceDetail = async () => {
   try {
-    // 获取空间详情
     const res = await getSpaceVoByIdUsingGet({
       id: props.id,
     })

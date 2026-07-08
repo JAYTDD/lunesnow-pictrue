@@ -9,8 +9,41 @@
       <h4>手机扫码查看</h4>
       <a-qrcode :value="link" />
     </a-modal>
-    </div>
+  </div>
 </template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+
+interface Props {
+  title?: string
+  link: string
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  title: '分享图片',
+  link: window.location.origin,
+})
+
+// 是否可见
+const visible = ref(false)
+
+// 打开弹窗
+const openModal = () => {
+  visible.value = true
+}
+
+// 关闭弹窗
+const closeModal = () => {
+  visible.value = false
+}
+
+// 暴露函数给父组件
+defineExpose({
+  openModal,
+})
+</script>
+
 <style scoped>
 .share-heading {
   font-family: var(--font-sans);
@@ -24,34 +57,3 @@
   border-color: var(--color-border-subtle);
 }
 </style>
-<script lang="ts" setup>
-import { ref } from 'vue'
-
-interface Props {
-  title?: string;
-  link: string;
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  title: "分享图片",
-  link: window.location.origin
-})
-
-// 是否可见
-const visible = ref(false)
-
-// 打开弹窗
-const openModal = () => {
-  visible.value = true
-}
-
-// 关闭弹窗
-const closeModal = () => {
-  visible.value = false;
-}
-
-// 暴露函数给父组件
-defineExpose({
-  openModal,
-})
-</script>

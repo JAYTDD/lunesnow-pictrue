@@ -10,7 +10,7 @@
       <img v-if="picture?.url" :src="picture?.url" alt="avatar" />
       <div v-else>
         <loading-outlined v-if="loading"></loading-outlined>
-        <plus-outlined v-else></plus-outlined>
+        <plus-outlined v-else></plus-outlined> // 上传图标
         <div class="ant-upload-text">点击或拖拽上传图片</div>
       </div>
     </a-upload>
@@ -21,7 +21,6 @@
       :stroke-color="{ '0%': '#D97706', '100%': '#F59E0B' }"
       style="margin-top: 8px"
     />
-
   </div>
 </template>
 <script lang="ts" setup>
@@ -31,6 +30,7 @@ import type { UploadProps } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import { uploadPictureUsingPost } from '@/api/pictureController.ts'
 import { compressImage, formatFileSize } from '@/utils/compressImage'
+
 interface Props {
   picture?: API.PictureVO
   spaceId?: number
@@ -66,6 +66,7 @@ const handleUpload = async ({ file }: any) => {
       }
     }
 
+    // 上传进度
     uploadProgress.value = 30
 
     const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id } : {}
@@ -73,9 +74,7 @@ const handleUpload = async ({ file }: any) => {
     const res = await uploadPictureUsingPost({}, params, uploadFile, {
       onUploadProgress: (progressEvent: any) => {
         if (progressEvent.total) {
-          uploadProgress.value = Math.round(
-            30 + (progressEvent.loaded / progressEvent.total) * 70,
-          )
+          uploadProgress.value = Math.round(30 + (progressEvent.loaded / progressEvent.total) * 70)
         }
       },
     } as any)
@@ -138,5 +137,4 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
   margin-top: var(--spacing-sm);
   color: var(--color-text-secondary);
 }
-
 </style>

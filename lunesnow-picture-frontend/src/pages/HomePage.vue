@@ -75,6 +75,7 @@ const buildParams = () => {
   return params
 }
 
+// 获取数据函数
 const fetchData = async () => {
   loading.value = true
   searchParams.current = 1
@@ -94,6 +95,7 @@ const fetchData = async () => {
   resetInfinite()
 }
 
+// 加载更多数据函数
 const loadMore = async (): Promise<boolean> => {
   if (dataList.value.length >= total.value) return false
   searchParams.current = (searchParams.current ?? 1) + 1
@@ -126,10 +128,10 @@ const doSearch = () => {
   fetchData()
 }
 
-const categoryList = ref<string[]>([])
-const selectedCategory = ref<string>('all')
-const tagList = ref<string[]>([])
-const selectedTagList = ref<boolean[]>([])
+const categoryList = ref<string[]>([]) // 分类列表
+const selectedCategory = ref<string>('all') // 选中的分类
+const tagList = ref<string[]>([]) // 标签列表
+const selectedTagList = ref<boolean[]>([]) // 选中的标签
 
 const getTagCategoryOptions = async () => {
   try {

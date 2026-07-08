@@ -10,9 +10,9 @@ import Compressor from 'compressorjs'
 export function compressImage(
   file: File,
   options?: {
-    quality?: number
-    maxWidth?: number
-    maxHeight?: number
+    quality?: number // 压缩质量，默认 0.8
+    maxWidth?: number // 压缩后最大宽度，默认 1920
+    maxHeight?: number // 压缩后最大高度，默认 1920
   },
 ): Promise<File> {
   return new Promise((resolve, reject) => {
@@ -23,14 +23,14 @@ export function compressImage(
       success(result) {
         // 压缩后体积反而更大则返回原文件
         if (result.size >= file.size) {
-          resolve(file)
+          resolve(file) // 压缩后体积反而更大则返回原文件
           return
         }
         const compressedFile = new File([result], file.name, {
           type: result.type,
           lastModified: file.lastModified,
         })
-        resolve(compressedFile)
+        resolve(compressedFile) // 压缩后体积更小则返回压缩后的文件
       },
       error(err) {
         reject(err)

@@ -82,8 +82,8 @@ let pollingTimer: ReturnType<typeof setTimeout> | null = null
 // 轮询开始时间
 let pollingStartTime = 0
 // 当前轮询间隔
-const pollingDelay = ref(2000)
-const POLLING_MAX_DELAY = 30000
+const pollingDelay = ref(2000) // 初始轮询间隔 2 秒
+const POLLING_MAX_DELAY = 30000 // 最大轮询间隔 30 秒
 const POLLING_MAX_DURATION = 5 * 60 * 1000 // 5 分钟熔断
 const MAX_POLL_FAIL = 3 // 连续失败上限
 
@@ -129,10 +129,12 @@ const pollTask = async () => {
 
   abortController = new AbortController()
   try {
+    // 轮询获取任务状态
     const res = await getPictureOutPaintingTaskUsingGet({
       taskId: taskId.value,
       signal: abortController.signal,
-    } as any)
+    } as API.getPictureOutPaintingTaskUsingGETParams)
+    // 成功则重置失败计数
     pollFailCount = 0 // 成功则重置失败计数
     if (res.data.code === 0 && res.data.data) {
       const taskResult = res.data.data.output
