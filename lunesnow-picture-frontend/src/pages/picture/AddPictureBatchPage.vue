@@ -3,7 +3,11 @@
     <h2 style="margin-bottom: 16px">批量创建</h2>
     <!-- 图片信息表单 -->
     <a-form name="formData" layout="vertical" :model="formData" @finish="handleSubmit">
-      <a-form-item name="searchText" label="关键词" :rules="[{ required: true, message: '请输入关键词' }]">
+      <a-form-item
+        name="searchText"
+        label="关键词"
+        :rules="[{ required: true, message: '请输入关键词' }]"
+      >
         <a-input v-model:value="formData.searchText" placeholder="请输入关键词" allow-clear />
       </a-form-item>
       <a-form-item name="count" label="抓取数量">
@@ -33,14 +37,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
-import {
-  getPictureVoByIdUsingGet,
-  listPictureTagCategoryUsingGet,
-  uploadPictureByBatchUsingPost,
-} from '@/api/pictureController.ts'
-import { useRoute, useRouter } from 'vue-router'
+import { uploadPictureByBatchUsingPost } from '@/api/pictureController.ts'
+import { useRouter } from 'vue-router'
 
 const formData = reactive<API.PictureUploadByBatchRequest>({
   count: 10,
