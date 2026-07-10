@@ -247,22 +247,28 @@ const doCreate = () => {
         params.spaceId = props.spaceId as number
       }
 
-      const res = await uploadPictureUsingPost({}, params, uploadFile, {
-        onUploadProgress: (progressEvent: any) => {
-          if (progressEvent.total) {
-            item.progress = Math.round(30 + (progressEvent.loaded / progressEvent.total) * 70)
-          }
-        },
-      } as any)
+      try {
+        const res = await uploadPictureUsingPost({}, params, uploadFile, {
+          onUploadProgress: (progressEvent: any) => {
+            if (progressEvent.total) {
+              item.progress = Math.round(30 + (progressEvent.loaded / progressEvent.total) * 70)
+            }
+          },
+        } as any)
 
-      // 上传成功
-      if (res.data.code === 0 && res.data.data) {
-        item.status = 'done'
-        item.progress = 100
-        item.picture = res.data.data
-      } else {
+        // 上传成功
+        if (res.data.code === 0 && res.data.data) {
+          item.status = 'done'
+          item.progress = 100
+          item.picture = res.data.data
+        } else {
+          item.status = 'error'
+          message.error(`${item.fileName} 上传失败：${res.data.message}`)
+        }
+      } catch (e) {
         item.status = 'error'
-        message.error(`${item.fileName} 上传失败：${res.data.message}`)
+        message.error(`${item.fileName} 上传失败`)
+        console.error(`${item.fileName} 上传异常`, e)
       }
     }),
   )
